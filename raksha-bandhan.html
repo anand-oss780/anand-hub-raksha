@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Raksha Bandhan</title>
+  <meta name="theme-color" content="#140c0a" />
+  <style>
+    :root {
+      --bg: #140c0a;
+      --surface: #1c1412;
+      --surface-2: #261c18;
+      --fg: #f6efe6;
+      --muted: #b8a99a;
+      --subtle: #8a7a6c;
+      --accent: #c45c3e;
+      --gold: #d4b483;
+      --border: rgba(246, 239, 230, 0.12);
+      --font-display: Georgia, "Times New Roman", serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, [role="button"] { cursor: pointer; }
+    button:disabled { opacity: 0.4; cursor: default; }
+    h1, h2 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+    p { text-wrap: pretty; }
+    #field {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    }
+    .intro {
+      position: fixed; inset: 0; z-index: 80;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: var(--bg); transition: opacity 0.7s ease;
+    }
+    .intro.hide { opacity: 0; pointer-events: none; }
+    .intro-bar {
+      margin-top: 20px; width: 160px; height: 2px;
+      background: var(--surface-2); border-radius: 999px; overflow: hidden;
+    }
+    .intro-bar > span {
+      display: block; height: 100%; width: 0; background: var(--gold);
+    }
+    header {
+      position: fixed; inset: 0 0 auto 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px;
+    }
+    .icon-btn {
+      width: 44px; height: 44px; border-radius: 999px;
+      border: 1px solid var(--border); background: transparent; color: var(--fg);
+      display: grid; place-items: center;
+    }
+    .icon-btn:hover { background: var(--surface-2); }
+    main {
+      position: relative; z-index: 10;
+      max-width: 32rem; margin: 0 auto;
+      padding: 80px 20px 80px;
+      display: flex; flex-direction: column; gap: 28px;
+    }
+    .center { text-align: center; }
+    .eyebrow {
+      font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold);
+    }
+    .title {
+      margin-top: 8px; font-size: clamp(2rem, 6vw, 3rem); font-weight: 500; letter-spacing: -0.02em;
+    }
+    .sub { margin-top: 12px; color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    label { font-size: 12px; color: var(--muted); display: block; text-align: left; }
+    input {
+      margin-top: 6px; width: 100%; height: 44px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--fg); padding: 0 12px; font: inherit; outline: none;
+    }
+    input:focus { box-shadow: 0 0 0 2px var(--gold); }
+    input::placeholder { color: var(--subtle); }
+    .card {
+      border: 1px solid var(--border); background: var(--surface);
+      border-radius: 16px; padding: 16px;
+    }
+    .btn {
+      height: 48px; border-radius: 999px; border: none;
+      padding: 0 24px; font: 500 15px/1 var(--font-sans);
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: opacity 0.15s, transform 0.15s;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: var(--bg); width: 100%; }
+    .btn-gold { background: var(--gold); color: var(--bg); width: 100%; }
+    .btn-ghost {
+      background: transparent; color: var(--fg); border: 1px solid var(--border); width: 100%;
+    }
+    .btn-sm { height: 44px; padding: 0 16px; width: auto; }
+    .ritual-wrap { position: relative; }
+    #ritual {
+      width: 100%; height: 340px; display: block;
+      border-radius: 16px; border: 1px solid var(--border);
+      background: var(--surface); touch-action: none; cursor: crosshair;
+    }
+    .ritual-hud {
+      position: absolute; left: 0; right: 0; top: 12px;
+      text-align: center; pointer-events: none;
+    }
+    .ritual-hud p { margin: 0; font-size: 12px; letter-spacing: 0.04em; color: var(--gold); }
+    .progress {
+      margin: 8px auto 0; width: 160px; height: 2px;
+      background: var(--surface-2); border-radius: 999px; overflow: hidden;
+    }
+    .progress > span { display: block; height: 100%; width: 0; background: var(--gold); }
+    .hint { margin: 8px 0 0; text-align: center; font-size: 12px; color: var(--subtle); }
+    .count {
+      font-family: var(--font-display); font-size: 2.5rem; font-weight: 500;
+      color: var(--gold); font-variant-numeric: tabular-nums;
+    }
+    .row { display: flex; gap: 8px; }
+    .row input { flex: 1; min-width: 0; margin-top: 0; background: var(--bg); }
+    .msgs { max-height: 176px; overflow: auto; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .msg { background: var(--surface-2); border-radius: 8px; padding: 8px 12px; }
+    .msg p { margin: 0; font-size: 14px; }
+    .msg time { display: block; margin-top: 4px; font-size: 12px; color: var(--gold); }
+    .empty { text-align: center; color: var(--subtle); font-size: 14px; padding: 16px 0; }
+    footer { text-align: center; font-size: 12px; color: var(--subtle); }
+    .modal {
+      position: fixed; inset: 0; z-index: 40;
+      display: none; align-items: center; justify-content: center;
+      padding: 20px; background: rgba(20, 12, 10, 0.8);
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      position: relative; width: 100%; max-width: 24rem;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px; text-align: center;
+    }
+    .modal-card h2 { color: var(--gold); font-size: 1.6rem; font-weight: 500; }
+    .modal-card p { margin: 12px 0 0; color: var(--muted); line-height: 1.55; }
+    .close {
+      position: absolute; right: 12px; top: 8px;
+      border: none; background: none; color: var(--muted); font-size: 24px; line-height: 1;
+    }
+    .confetti {
+      position: fixed; inset: 0; z-index: 50; pointer-events: none; overflow: hidden;
+    }
+    .piece {
+      position: absolute; top: -12px; width: 8px; height: 8px;
+      animation: fall linear forwards;
+    }
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .piece { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div class="intro" id="intro">
+    <svg width="112" height="112" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+      <circle cx="100" cy="100" r="92" stroke="#d4b483" stroke-width="3"/>
+      <circle cx="100" cy="100" r="78" stroke="#c45c3e" stroke-width="6"/>
+      <circle cx="100" cy="100" r="64" stroke="#d4b483" stroke-width="2"/>
+      <circle cx="100" cy="100" r="48" fill="#c45c3e"/>
+      <circle cx="100" cy="100" r="28" fill="#d4b483"/>
+      <circle cx="100" cy="100" r="12" fill="#140c0a"/>
+    </svg>
+    <p class="eyebrow" style="margin-top:28px">Initializing Raksha Experience</p>
+    <div class="intro-bar"><span id="introFill"></span></div>
+  </div>
+
+  <header>
+    <button class="icon-btn" id="fsBtn" aria-label="Fullscreen" type="button">⛶</button>
+    <span style="font-family:var(--font-display);color:var(--gold);letter-spacing:.04em">Raksha</span>
+    <button class="icon-btn" id="musicBtn" aria-label="Play music" type="button">♪</button>
+  </header>
+
+  <main>
+    <section class="center">
+      <p class="eyebrow">A living thread</p>
+      <h1 class="title">Happy Raksha Bandhan</h1>
+      <p class="sub">रक्षा बंधन की हार्दिक शुभकामनाएँ</p>
+    </section>
+
+    <section class="grid-2">
+      <label>Sister
+        <input id="sister" maxlength="24" placeholder="Name" autocomplete="off" />
+      </label>
+      <label>Brother
+        <input id="brother" maxlength="24" placeholder="Name" autocomplete="off" />
+      </label>
+    </section>
+
+    <section>
+      <div class="ritual-wrap">
+        <canvas id="ritual"></canvas>
+        <div class="ritual-hud">
+          <p id="ritualHint">Drag the thread around the wrist</p>
+          <div class="progress"><span id="ritualBar"></span></div>
+        </div>
+      </div>
+      <p class="hint">Pull from the spool, then circle the wrist once.</p>
+    </section>
+
+    <button class="btn btn-primary" id="activateBtn" type="button">Activate the bond</button>
+
+    <section class="card center">
+      <div class="count" id="count">0</div>
+      <p class="sub" style="margin:4px 0 0;font-size:14px">threads tied in this browser</p>
+    </section>
+
+    <section>
+      <h2 style="font-size:1.5rem;font-weight:500">The thread</h2>
+      <p class="sub" style="margin-top:12px;line-height:1.6">
+        A rakhi is not jewellery. It is a sentence spoken in silk: I will stand between you and harm.
+        The strand on this page only holds when you complete the circle.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2 style="font-size:1.15rem;color:var(--gold);font-weight:500">Community wall</h2>
+      <div class="row" style="margin-top:12px">
+        <input id="wallInput" maxlength="80" placeholder="Write a blessing…" />
+        <button class="btn btn-primary btn-sm" id="addMsg" type="button">Add</button>
+      </div>
+      <div class="msgs" id="msgs"><p class="empty">No blessings yet. Be the first.</p></div>
+    </section>
+
+    <section class="card">
+      <h2 style="font-size:1.15rem;color:var(--gold);font-weight:500">Surprise</h2>
+      <p class="sub" style="margin-top:8px;font-size:14px">A spoken blessing, if your device allows voice.</p>
+      <button class="btn btn-gold" id="surpriseBtn" type="button" style="margin-top:16px">Surprise dekho</button>
+    </section>
+
+    <button class="btn btn-ghost" id="downloadBtn" type="button">Download blessing card</button>
+    <footer>Made for the bond that never frays.</footer>
+  </main>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <button class="close" id="modalClose" type="button" aria-label="Close">×</button>
+      <h2 id="modalTitle">Title</h2>
+      <p id="modalBody">Body</p>
+      <button class="btn btn-primary" id="modalDone" type="button" style="margin-top:24px;width:auto;min-width:120px">Done</button>
+    </div>
+  </div>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+  <script>
+  (() => {
+    const COUNT_KEY = "rb1-count";
+    const MSGS_KEY = "rb1-msgs";
+    const NAMES_KEY = "rb1-names";
+    const SURPRISES = [
+      "Teri har mushkil mein main saath hoon. Yeh rishta kabhi na toote.",
+      "Yeh rakhi sirf dhaga nahi, meri dua aur mera pyaar hai.",
+      "Hamesha surakshit rehna — yeh meri dua hai.",
+      "Bhai-behen ka rishta duniya ka sabse anmol bandhan hai.",
+      "Rakhi se bandha yeh vishwas kabhi kamzor na pade.",
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const sisterEl = $("sister");
+    const brotherEl = $("brother");
+    const countEl = $("count");
+    const msgsEl = $("msgs");
+    const wallInput = $("wallInput");
+    const activateBtn = $("activateBtn");
+    let count = 0;
+    let messages = [];
+    let tied = false;
+    let musicOn = false;
+
+    try {
+      count = Math.max(0, parseInt(localStorage.getItem(COUNT_KEY) || "0", 10) || 0);
+      messages = JSON.parse(localStorage.getItem(MSGS_KEY) || "[]");
+      if (!Array.isArray(messages)) messages = [];
+      const names = JSON.parse(localStorage.getItem(NAMES_KEY) || "{}");
+      sisterEl.value = names.sister || "";
+      brotherEl.value = names.brother || "";
+    } catch (_) {}
+
+    countEl.textContent = String(count);
+    renderMsgs();
+
+    function saveNames() {
+      try {
+        localStorage.setItem(NAMES_KEY, JSON.stringify({
+          sister: sisterEl.value, brother: brotherEl.value
+        }));
+      } catch (_) {}
+    }
+    sisterEl.addEventListener("input", saveNames);
+    brotherEl.addEventListener("input", saveNames);
+
+    /* Intro */
+    const intro = $("intro");
+    const introFill = $("introFill");
+    const t0 = performance.now();
+    function introTick(now) {
+      const p = Math.min(1, (now - t0) / 1800);
+      introFill.style.width = (p * 100) + "%";
+      if (p < 1) requestAnimationFrame(introTick);
+      else setTimeout(() => intro.classList.add("hide"), 280);
+    }
+    requestAnimationFrame(introTick);
+
+    /* Night field */
+    (() => {
+      const canvas = $("field");
+      const ctx = canvas.getContext("2d");
+      let w = 0, h = 0, stars = [], last = 0;
+      function resize() {
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        w = innerWidth; h = innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        canvas.style.width = w + "px";
+        canvas.style.height = h + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        stars = [];
+        const n = Math.floor((w * h) / 14000);
+        for (let i = 0; i < n; i++) {
+          stars.push({
+            x: Math.random() * w, y: Math.random() * h,
+            r: Math.random() * 1.4 + 0.3, p: Math.random() * Math.PI * 2,
+            s: 0.4 + Math.random() * 1.4
+          });
+        }
+      }
+      function draw(now) {
+        const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+        last = now;
+        ctx.fillStyle = "#140c0a";
+        ctx.fillRect(0, 0, w, h);
+        const g = ctx.createRadialGradient(w * 0.5, h * 0.18, 20, w * 0.5, h * 0.4, h * 0.9);
+        g.addColorStop(0, "rgba(196,92,62,0.12)");
+        g.addColorStop(0.45, "rgba(20,12,10,0.2)");
+        g.addColorStop(1, "rgba(20,12,10,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        for (const s of stars) {
+          s.p += dt * s.s;
+          const a = 0.18 + 0.72 * (0.5 + 0.5 * Math.sin(s.p));
+          ctx.beginPath();
+          ctx.fillStyle = `rgba(246,239,230,${a})`;
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+      resize();
+      requestAnimationFrame(draw);
+      addEventListener("resize", resize);
+    })();
+
+    /* Music */
+    const music = {
+      ctx: null, master: null, nodes: [], timer: 0, playing: false,
+      async ensure() {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!this.ctx) this.ctx = new Ctx();
+        if (this.ctx.state === "suspended") await this.ctx.resume();
+        return this.ctx;
+      },
+      async toggle() {
+        if (this.playing) { this.stop(); return false; }
+        await this.start(); return true;
+      },
+      async start() {
+        const ctx = await this.ensure();
+        this.master = ctx.createGain();
+        this.master.gain.value = 0.0001;
+        this.master.connect(ctx.destination);
+        const now = ctx.currentTime;
+        this.master.gain.exponentialRampToValueAtTime(0.14, now + 1.1);
+        this.drone(130.81, 0.04);
+        this.drone(196.0, 0.028);
+        this.drone(261.63, 0.016);
+        this.playing = true;
+        this.phrase();
+      },
+      drone(freq, gain) {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        const f = this.ctx.createBiquadFilter();
+        osc.type = "sine"; osc.frequency.value = freq;
+        f.type = "lowpass"; f.frequency.value = 880;
+        g.gain.value = gain;
+        osc.connect(f); f.connect(g); g.connect(this.master);
+        osc.start(); this.nodes.push(osc);
+      },
+      phrase() {
+        if (!this.playing || !this.ctx || !this.master) return;
+        const scale = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25];
+        const note = scale[Math.floor(Math.random() * scale.length)];
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = "triangle"; osc.frequency.value = note;
+        const t = this.ctx.currentTime;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.035, t + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+        osc.connect(g); g.connect(this.master);
+        osc.start(t); osc.stop(t + 1.7);
+        this.timer = setTimeout(() => this.phrase(), 2200 + Math.random() * 1400);
+      },
+      async chime() {
+        const ctx = await this.ensure();
+        [523.25, 659.25, 783.99].forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "sine"; osc.frequency.value = f;
+          const t = ctx.currentTime + i * 0.08;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.08, t + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(t); osc.stop(t + 1.3);
+        });
+      },
+      stop() {
+        clearTimeout(this.timer);
+        if (!this.ctx || !this.master) { this.playing = false; return; }
+        const now = this.ctx.currentTime;
+        this.master.gain.cancelScheduledValues(now);
+        this.master.gain.setValueAtTime(Math.max(this.master.gain.value, 0.0001), now);
+        this.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+        this.playing = false;
+      }
+    };
+
+    $("musicBtn").addEventListener("click", async () => {
+      musicOn = await music.toggle();
+      $("musicBtn").textContent = musicOn ? "♫" : "♪";
+      $("musicBtn").setAttribute("aria-label", musicOn ? "Pause music" : "Play music");
+    });
+
+    $("fsBtn").addEventListener("click", async () => {
+      try {
+        if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+        else await document.exitFullscreen();
+      } catch (_) {}
+    });
+
+    function speak(text) {
+      if (!window.speechSynthesis) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "hi-IN"; u.rate = 0.92; u.pitch = 1.02;
+      const voices = speechSynthesis.getVoices();
+      const hi = voices.find(v => v.lang.toLowerCase().startsWith("hi"));
+      if (hi) u.voice = hi;
+      speechSynthesis.speak(u);
+    }
+    if (window.speechSynthesis) speechSynthesis.getVoices();
+
+    function confetti() {
+      const box = $("confetti");
+      box.innerHTML = "";
+      const colors = ["#d4b483", "#c45c3e", "#f6efe6", "#8c3a28", "#e8d5b5"];
+      for (let i = 0; i < 42; i++) {
+        const s = document.createElement("span");
+        s.className = "piece";
+        s.style.left = Math.random() * 100 + "vw";
+        s.style.background = colors[i % colors.length];
+        s.style.borderRadius = i % 2 ? "50%" : "1px";
+        s.style.animationDuration = (1.6 + Math.random() * 2.2) + "s";
+        s.style.animationDelay = (Math.random() * 0.25) + "s";
+        box.appendChild(s);
+      }
+      setTimeout(() => { box.innerHTML = ""; }, 4200);
+    }
+
+    function openModal(title, body, voice) {
+      $("modalTitle").textContent = title;
+      $("modalBody").textContent = body;
+      $("modal").classList.add("open");
+      confetti();
+      if (voice) speak(voice);
+    }
+    function closeModal() { $("modal").classList.remove("open"); }
+    $("modalClose").addEventListener("click", closeModal);
+    $("modalDone").addEventListener("click", closeModal);
+
+    function activate(fromRitual) {
+      count += 1;
+      countEl.textContent = String(count);
+      try { localStorage.setItem(COUNT_KEY, String(count)); } catch (_) {}
+      music.chime();
+      const s = sisterEl.value.trim();
+      const b = brotherEl.value.trim();
+      const who = s && b ? `${s} and ${b}` : "this bond";
+      openModal(
+        fromRitual ? "The thread is tied" : "Bond activated",
+        `${who} — bhai-behen ka yeh pavitra bandhan hamesha mazboot rahe. The thread is small. The promise is not.`,
+        "Rakhi bandh gayi. Bhai bahan ka bandhan hamesha mazboot rahe. Happy Raksha Bandhan."
+      );
+    }
+
+    activateBtn.addEventListener("click", () => {
+      if (tied) return;
+      activate(false);
+    });
+
+    /* Ritual canvas */
+    (() => {
+      const canvas = $("ritual");
+      const ctx = canvas.getContext("2d");
+      const hint = $("ritualHint");
+      const bar = $("ritualBar");
+      let w = 0, h = 0, last = 0;
+      let dragging = false, trail = [], accum = 0, lastAng = 0, hasAng = false, bloom = 0;
+      const wrist = { x: 0, y: 0, r: 52 };
+      const spool = { x: 0, y: 0 };
+
+      function resize() {
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        w = rect.width; h = rect.height;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        wrist.x = w * 0.5; wrist.y = h * 0.42;
+        spool.x = w * 0.5; spool.y = h * 0.88;
+      }
+
+      function pos(e) {
+        const r = canvas.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      }
+      function nearSpool(p) {
+        const dx = p.x - spool.x, dy = p.y - spool.y;
+        return dx * dx + dy * dy < 38 * 38;
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (tied) return;
+        const p = pos(e);
+        if (!nearSpool(p) && !trail.length) return;
+        dragging = true;
+        canvas.setPointerCapture(e.pointerId);
+        trail = [{ x: spool.x, y: spool.y }, p];
+        accum = 0; hasAng = false;
+        bar.style.width = "0%";
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        if (!dragging || tied) return;
+        const p = pos(e);
+        const lastP = trail[trail.length - 1];
+        const dx = p.x - lastP.x, dy = p.y - lastP.y;
+        if (dx * dx + dy * dy > 9) trail.push(p);
+        if (trail.length > 220) trail.splice(1, trail.length - 220);
+        const vx = p.x - wrist.x, vy = p.y - wrist.y;
+        const dist = Math.hypot(vx, vy);
+        if (dist < wrist.r + 46 && dist > wrist.r - 18) {
+          const ang = Math.atan2(vy, vx);
+          if (hasAng) {
+            let d = ang - lastAng;
+            while (d > Math.PI) d -= Math.PI * 2;
+            while (d < -Math.PI) d += Math.PI * 2;
+            accum += d;
+            const pr = Math.min(1, Math.abs(accum) / (Math.PI * 2.05));
+            bar.style.width = (pr * 100) + "%";
+            if (pr >= 1 && !tied) {
+              tied = true;
+              dragging = false;
+              bloom = 0.01;
+              hint.textContent = "The bond is tied";
+              bar.style.width = "100%";
+              activateBtn.textContent = "Bond sealed";
+              activateBtn.disabled = true;
+              if (navigator.vibrate) navigator.vibrate(40);
+              activate(true);
+            }
+          } else hasAng = true;
+          lastAng = ang;
+        }
+      });
+      function up() {
+        dragging = false;
+        if (!tied && Math.abs(accum) < Math.PI * 2.05) {
+          trail = []; accum = 0; hasAng = false; bar.style.width = "0%";
+        }
+      }
+      canvas.addEventListener("pointerup", up);
+      canvas.addEventListener("pointercancel", up);
+
+      function drawSilk(pts, width, color) {
+        if (pts.length < 2) return;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length - 1; i++) {
+          const mx = (pts[i].x + pts[i + 1].x) / 2;
+          const my = (pts[i].y + pts[i + 1].y) / 2;
+          ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+        }
+        ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+        ctx.strokeStyle = color; ctx.lineWidth = width;
+        ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.stroke();
+      }
+
+      function draw() {
+        const now = performance.now();
+        const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+        last = now;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.translate(wrist.x, wrist.y);
+        ctx.fillStyle = "#2a1c16";
+        ctx.beginPath(); ctx.ellipse(0, 8, wrist.r + 10, 18, 0, 0, Math.PI * 2); ctx.fill();
+        const skin = ctx.createLinearGradient(-wrist.r, 0, wrist.r, 0);
+        skin.addColorStop(0, "#c99574");
+        skin.addColorStop(0.5, "#e2b394");
+        skin.addColorStop(1, "#c08a66");
+        ctx.fillStyle = skin;
+        ctx.beginPath(); ctx.ellipse(0, 0, wrist.r, wrist.r * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(20,12,10,0.25)"; ctx.lineWidth = 1; ctx.stroke();
+        ctx.restore();
+
+        const pr = Math.min(1, Math.abs(accum) / (Math.PI * 2.05));
+        if (pr > 0 && !tied) {
+          ctx.beginPath();
+          ctx.strokeStyle = "rgba(212,180,131,0.35)";
+          ctx.lineWidth = 3;
+          ctx.arc(wrist.x, wrist.y, wrist.r + 16, -Math.PI / 2, -Math.PI / 2 + pr * Math.PI * 2);
+          ctx.stroke();
+        }
+
+        const silk = trail.length ? trail : [{ x: spool.x, y: spool.y - 18 }];
+        drawSilk(silk, 7, "rgba(140,58,40,0.45)");
+        drawSilk(silk, 3.4, "#d4b483");
+        drawSilk(silk, 1.1, "rgba(246,239,230,0.55)");
+
+        if (tied) {
+          bloom = Math.min(1, bloom + dt * 1.8);
+          for (let i = 0; i < 3; i++) {
+            ctx.beginPath();
+            ctx.strokeStyle = i % 2 ? "#d4b483" : "#c45c3e";
+            ctx.lineWidth = 2.4;
+            ctx.arc(wrist.x, wrist.y, wrist.r - 6 + i * 5, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          const sc = 0.2 + 0.8 * bloom;
+          ctx.save();
+          ctx.translate(wrist.x, wrist.y - 4);
+          ctx.scale(sc, sc);
+          ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2); ctx.fillStyle = "#c45c3e"; ctx.fill();
+          ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.fillStyle = "#d4b483"; ctx.fill();
+          ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fillStyle = "#140c0a"; ctx.fill();
+          ctx.strokeStyle = "#d4b483"; ctx.lineWidth = 2;
+          for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * 20, Math.sin(a) * 20);
+            ctx.lineTo(Math.cos(a) * 32, Math.sin(a) * 32);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        ctx.beginPath(); ctx.fillStyle = "#c45c3e";
+        ctx.arc(spool.x, spool.y, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.strokeStyle = "#d4b483"; ctx.lineWidth = 3;
+        ctx.arc(spool.x, spool.y, 11, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.fillStyle = "#140c0a";
+        ctx.arc(spool.x, spool.y, 4, 0, Math.PI * 2); ctx.fill();
+
+        requestAnimationFrame(draw);
+      }
+
+      resize();
+      requestAnimationFrame(draw);
+      addEventListener("resize", resize);
+    })();
+
+    function renderMsgs() {
+      if (!messages.length) {
+        msgsEl.innerHTML = '<p class="empty">No blessings yet. Be the first.</p>';
+        return;
+      }
+      msgsEl.innerHTML = [...messages].reverse().map(m =>
+        `<article class="msg"><p>${escapeHtml(m.text)}</p><time>${escapeHtml(m.time)}</time></article>`
+      ).join("");
+    }
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+      })[c]);
+    }
+    function addMessage() {
+      const text = wallInput.value.trim();
+      if (!text) return;
+      const now = new Date();
+      const time = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+      messages = [...messages, { id: String(Date.now()), text, time }].slice(-40);
+      try { localStorage.setItem(MSGS_KEY, JSON.stringify(messages)); } catch (_) {}
+      wallInput.value = "";
+      renderMsgs();
+    }
+    $("addMsg").addEventListener("click", addMessage);
+    wallInput.addEventListener("keydown", (e) => { if (e.key === "Enter") addMessage(); });
+
+    $("surpriseBtn").addEventListener("click", () => {
+      const w = SURPRISES[Math.floor(Math.random() * SURPRISES.length)];
+      openModal("A blessing", w, w);
+    });
+
+    $("downloadBtn").addEventListener("click", () => {
+      const W = 1080, H = 1350;
+      const c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      const x = c.getContext("2d");
+      x.fillStyle = "#140c0a"; x.fillRect(0, 0, W, H);
+      const g = x.createRadialGradient(W / 2, 380, 40, W / 2, 520, 900);
+      g.addColorStop(0, "rgba(196,92,62,0.28)");
+      g.addColorStop(1, "rgba(20,12,10,0)");
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+      x.strokeStyle = "#d4b483"; x.lineWidth = 4; x.strokeRect(48, 48, W - 96, H - 96);
+      x.fillStyle = "#d4b483"; x.font = "500 28px Georgia,serif"; x.textAlign = "center";
+      x.fillText("RAKSHA BANDHAN", W / 2, 160);
+      x.beginPath(); x.arc(W / 2, 430, 120, 0, Math.PI * 2); x.fillStyle = "#c45c3e"; x.fill();
+      x.beginPath(); x.arc(W / 2, 430, 78, 0, Math.PI * 2); x.fillStyle = "#d4b483"; x.fill();
+      x.beginPath(); x.arc(W / 2, 430, 28, 0, Math.PI * 2); x.fillStyle = "#140c0a"; x.fill();
+      const a = sisterEl.value.trim() || "Sister";
+      const b = brotherEl.value.trim() || "Brother";
+      x.fillStyle = "#f6efe6"; x.font = "600 54px Georgia,serif";
+      x.fillText(a + "  ·  " + b, W / 2, 680);
+      x.fillStyle = "#b8a99a"; x.font = "400 32px Georgia,serif";
+      const line = "The thread is small. The promise is not. May this bond hold through every season.";
+      wrapText(x, line, W / 2, 780, 780, 44);
+      x.fillStyle = "#d4b483"; x.font = "400 22px Georgia,serif";
+      x.fillText("The bond that never frays", W / 2, 1240);
+      const link = document.createElement("a");
+      link.download = "raksha-bandhan.png";
+      link.href = c.toDataURL("image/png");
+      link.click();
+    });
+
+    function wrapText(ctx, text, x, y, max, lh) {
+      const words = text.split(" ");
+      let line = "", yy = y;
+      for (const word of words) {
+        const test = line ? line + " " + word : word;
+        if (ctx.measureText(test).width > max) {
+          ctx.fillText(line, x, yy);
+          line = word; yy += lh;
+        } else line = test;
+      }
+      if (line) ctx.fillText(line, x, yy);
+    }
+  })();
+  </script>
+</body>
+</html>
